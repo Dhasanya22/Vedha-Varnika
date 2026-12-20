@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Order Management | Vedha Varnika</title>
+    <link rel="icon" type="image/jpeg" href="assets/Logo.jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-page="admin">
+    <header class="site-header">
+      <div class="announcement">Vedha Varnika &ndash; Admin Order Management <span aria-hidden="true">&#10022;</span></div>
+      <div class="nav-shell">
+        <nav class="primary-nav" aria-label="Admin navigation">
+          <a href="index.html">Storefront</a>
+          <a href="admin.html" aria-current="page">Order Dashboard</a>
+        </nav>
+        <a class="brand" href="index.html" aria-label="Vedha Varnika home">
+          <img class="brand-logo" src="assets/Logo.jpeg" alt="Vedha Varnika - Art Meets Tradition" />
+        </a>
+        <div class="header-actions">
+          <span class="status-pill" id="adminSessionBadge" hidden>Admin</span>
+          <button class="button-secondary" type="button" id="adminLogoutBtn" hidden>Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="admin-section" aria-labelledby="admin-title">
+        <div class="shop-heading">
+          <div>
+            <p class="section-kicker">Store Operations</p>
+            <h1 id="admin-title">Order Management</h1>
+          </div>
+          <div class="shop-summary">
+            <span id="adminUserEmail">Sign in required</span>
+          </div>
+        </div>
+
+        <article class="admin-card" id="adminLoginPanel" hidden>
+          <p class="section-kicker">Administrator Sign In</p>
+          <h2>Welcome to Vedha Varnika Admin</h2>
+          <p>Sign in with an administrator account to inspect orders, filter statuses, and update fulfillment tracking.</p>
+          <form class="checkout-form" id="adminLoginForm" novalidate>
+            <div class="form-grid">
+              <label>
+                Email Address
+                <input name="email" type="email" autocomplete="email" required />
+              </label>
+              <label>
+                Password
+                <input name="password" type="password" autocomplete="current-password" required />
+              </label>
+            </div>
+            <div class="detail-actions">
+              <button class="button-primary" type="submit">Sign In</button>
+            </div>
+            <p class="form-note" id="adminLoginMessage" role="status"></p>
+          </form>
+        </article>
+
+        <article class="admin-card" id="adminForbiddenPanel" hidden>
+          <p class="section-kicker">Restricted Area</p>
+          <h2>Administrator Access Required</h2>
+          <p>This account does not have administrator permissions. Customer accounts cannot access order management tools.</p>
+          <div class="detail-actions">
+            <a class="button-primary" href="orders.html">Go to My Orders</a>
+            <button class="button-secondary" type="button" id="adminForbiddenLogoutBtn">Logout</button>
+          </div>
+        </article>
+
+        <div id="adminDashboardPanel" hidden>
+          <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+            <button class="button-primary admin-tab-btn is-active" type="button" role="tab" aria-selected="true" data-admin-tab="orders">Orders</button>
+            <button class="button-secondary admin-tab-btn" type="button" role="tab" aria-selected="false" data-admin-tab="products">Products &amp; Stock</button>
+            <button class="button-secondary admin-tab-btn" type="button" role="tab" aria-selected="false" data-admin-tab="enquiries">Enquiries</button>
+          </div>
+
+          <section id="adminOrdersPanel" role="tabpanel">
+            <div class="admin-stats-grid" id="adminStatsGrid"></div>
+
+            <article class="admin-card">
+              <div class="admin-controls-bar">
+                <label>
+                  Search Orders
+                  <input id="adminSearchInput" type="search" placeholder="Order ID, customer name, email, phone, PIN, Razorpay ID..." />
+                </label>
+                <label>
+                  Order Status
+                  <select id="adminStatusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </label>
+                <label>
+                  Payment Status
+                  <select id="adminPaymentFilter">
+                    <option value="all">All Payments</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Paid">Paid</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Refund Pending">Refund Pending</option>
+                    <option value="Refunded">Refunded</option>
+                  </select>
+                </label>
+              </div>
+              <div class="detail-actions">
+                <button class="button-secondary" type="button" id="adminRefreshBtn">Refresh Orders</button>
+                <p class="form-note" id="adminFeedback" role="status"></p>
+              </div>
+            </article>
+
+            <div class="admin-orders-grid" id="adminOrdersList"></div>
+          </section>
+
+          <section id="adminProductsPanel" role="tabpanel" hidden>
+            <article class="admin-card">
+              <div class="order-detail-head">
+                <div>
+                  <p class="section-kicker">Catalog &amp; Live Inventory</p>
+                  <h2 id="adminProductFormTitle">Add New Product</h2>
+                </div>
+                <button class="button-secondary" type="button" id="adminProductResetBtn">Reset Form</button>
+              </div>
+              <form class="checkout-form" id="adminProductForm" novalidate>
+                <div class="form-grid">
+                  <label>
+                    Product ID (SKU)
+                    <input name="id" type="text" placeholder="e.g. VV-KURTI-001" required />
+                  </label>
+                  <label>
+                    Product Name
+                    <input name="name" type="text" placeholder="e.g. Maroon Chanderi Anarkali Kurti" required />
+                  </label>
+                  <label>
+                    Category
+                    <select name="category" required>
+                      <option value="Kurtis">Kurtis</option>
+                      <option value="Maxi Dresses">Maxi Dresses</option>
+                      <option value="Peplum Tops">Peplum Tops</option>
+                      <option value="Crop Tops">Crop Tops</option>
+                    </select>
+                  </label>
+                  <label>
+                    Stock Quantity
+                    <input name="stock" type="number" min="0" value="10" required />
+                  </label>
+                  <label>
+                    Original Price (INR)
+                    <input name="originalPrice" type="number" min="0" placeholder="1999" required />
+                  </label>
+                  <label>
+                    Selling Price (INR)
+                    <input name="sellingPrice" type="number" min="0" placeholder="1599" required />
+                  </label>
+                  <label>
+                    Sizes (comma-separated)
+                    <input name="sizes" type="text" value="S, M, L, XL" required />
+                  </label>
+                  <label>
+                    Colours (comma-separated)
+                    <input name="colors" type="text" placeholder="Burgundy, Ivory" />
+                  </label>
+                  <label>
+                    Fabric / Material
+                    <input name="material" type="text" placeholder="e.g. Pure Cotton Mulmul" />
+                  </label>
+                  <label>
+                    Wash Care
+                    <input name="washCare" type="text" placeholder="e.g. Gentle hand wash separately" />
+                  </label>
+                  <label class="full-field">
+                    Primary Image Path or URL
+                    <input name="image" type="text" placeholder="uploads/products/... or assets/..." required />
+                  </label>
+                  <label class="full-field">
+                    Upload Product Image (JPG / PNG / WebP, max 4 MB)
+                    <input id="adminProductImageFile" type="file" accept="image/jpeg,image/png,image/webp" />
+                  </label>
+                  <label class="full-field">
+                    Gallery Image Paths/URLs (comma-separated, optional)
+                    <input name="gallery" type="text" placeholder="Leave blank to reuse primary image" />
+                  </label>
+                  <label class="full-field">
+                    Description
+                    <textarea name="description" rows="2" placeholder="Style, occasion, and silhouette details"></textarea>
+                  </label>
+                  <label class="full-field">
+                    Fit &amp; Styling Notes
+                    <input name="details" type="text" placeholder="Length, sleeve, and pairing notes" />
+                  </label>
+                  <label class="checkout-checkbox">
+                    <input name="featured" type="checkbox" />
+                    <span>Featured on Home</span>
+                  </label>
+                  <label class="checkout-checkbox">
+                    <input name="isNew" type="checkbox" checked />
+                    <span>New Arrival</span>
+                  </label>
+                  <label class="checkout-checkbox">
+                    <input name="bestseller" type="checkbox" />
+                    <span>Best Seller</span>
+                  </label>
+                  <label class="checkout-checkbox">
+                    <input name="isSample" type="checkbox" />
+                    <span>Mark as Sample Placeholder</span>
+                  </label>
+                </div>
+                <div class="detail-actions">
+                  <button class="button-primary" type="submit" id="adminProductSaveBtn">Save Product</button>
+                  <span class="form-note" id="adminProductFormMsg" role="status"></span>
+                </div>
+              </form>
+            </article>
+
+            <div class="admin-orders-grid" id="adminProductsList"></div>
+          </section>
+
+          <section id="adminEnquiriesPanel" role="tabpanel" hidden>
+            <article class="admin-card">
+              <div class="admin-controls-bar">
+                <label>
+                  Enquiry Status
+                  <select id="adminEnquiryFilter">
+                    <option value="all">All Enquiries</option>
+                    <option value="New">New</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </label>
+                <div class="detail-actions">
+                  <button class="button-secondary" type="button" id="adminEnquiryRefreshBtn">Refresh Enquiries</button>
+                  <span class="form-note" id="adminEnquiryFeedback" role="status"></span>
+                </div>
+              </div>
+            </article>
+            <div class="admin-orders-grid" id="adminEnquiriesList"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-col footer-brand-col">
+          <a class="footer-brand" href="index.html" aria-label="Vedha Varnika home">
+            <img class="footer-logo" src="assets/Logo.jpeg" alt="Vedha Varnika - Art Meets Tradition" />
+            <span>VEDHA VARNIKA &ndash; Art Meets Tradition</span>
+          </a>
+          <p class="footer-owners">Owned &amp; Managed By:<br />Nandhitha Nagarajan &amp; Abishek V</p>
+          <p class="footer-text">No. 58, Thillai Illam,<br />Thirumanilayur Agraharam,<br />Thirumanilayur, Karur,<br />Tamil Nadu, India.</p>
+          <p class="footer-contact-links">Phone: <a href="tel:+916381779199">+91 6381779199</a><br />WhatsApp: <a href="https://wa.me/916381779199" target="_blank" rel="noopener noreferrer">+91 6381779199</a></p>
+        </div>
+        <div class="footer-col">
+          <h3>Storefront</h3>
+          <a href="index.html">Home</a>
+          <a href="shop.html">Shop</a>
+          <a href="orders.html">Customer Orders</a>
+          <a href="track.html">Track Order</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Vedha Varnika &ndash; Art Meets Tradition. All rights reserved.</p>
+        <p>Thank you for choosing Vedha-Varnika!</p>
+      </div>
+    </footer>
+
+    <script src="admin.js"></script>
+  </body>
+</html>
